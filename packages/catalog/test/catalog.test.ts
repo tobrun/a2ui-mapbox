@@ -38,6 +38,15 @@ const withRoot = (component: Record<string, unknown>) => [
 ];
 
 describe("catalog document", () => {
+  test("is served, up to date, at the path its id names", () => {
+    const prefix = "https://raw.githubusercontent.com/tobrun/a2ui-mapbox/main/";
+    expect(MAPBOX_CATALOG_ID.startsWith(prefix)).toBe(true);
+    const served = new URL(`../../../${MAPBOX_CATALOG_ID.slice(prefix.length)}`, import.meta.url);
+    // Run `pnpm build` to rewrite the served copy after changing the catalog.
+    expect(JSON.parse(readFileSync(served, "utf8"))).toEqual(mapboxCatalogDocument());
+    expect(readFileSync(served, "utf8")).toBe(`${JSON.stringify(mapboxCatalogDocument(), null, 2)}\n`);
+  });
+
   test("is a valid A2UI 1.0 catalog definition", () => {
     const ajv = new Ajv2020({ strict: false, allErrors: true });
     ajv.addSchema(readSchema("common_types.json"), "common_types.json");

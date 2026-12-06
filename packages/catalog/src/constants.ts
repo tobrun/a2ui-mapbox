@@ -7,8 +7,13 @@ export const A2UI_PROTOCOL_VERSION = "1.0";
  */
 export const MAPBOX_CATALOG_VERSION = "1.0.0";
 
-/** The id renderers advertise in `supportedCatalogIds` and agents name in `createSurface` or `@catalogId`. */
-export const MAPBOX_CATALOG_ID = "https://a2ui.mapbox.com/catalogs/maps/v1/catalog.json";
+/**
+ * The id renderers advertise in `supportedCatalogIds` and agents name in `createSurface` or `@catalogId`. It is
+ * also where the catalog is served: `catalogs/maps/v1/catalog.json` in this repository, kept in step with the
+ * source by the build and checked by the unit tests. It never changes within v1.
+ */
+export const MAPBOX_CATALOG_ID =
+  "https://raw.githubusercontent.com/tobrun/a2ui-mapbox/main/catalogs/maps/v1/catalog.json";
 
 /** Ready-made Mapbox styles, by the short name a payload uses. */
 export const MAP_STYLES = {

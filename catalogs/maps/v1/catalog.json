@@ -1,0 +1,861 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/tobrun/a2ui-mapbox/main/catalogs/maps/v1/catalog.json",
+  "protocolVersion": "1.0",
+  "catalogId": "https://raw.githubusercontent.com/tobrun/a2ui-mapbox/main/catalogs/maps/v1/catalog.json",
+  "title": "Mapbox maps catalog",
+  "description": "Interactive Mapbox maps, routes, isochrones, place lists, location cards and static maps for agent-generated UI.",
+  "metadata": {
+    "extensions": {
+      "mapbox_catalog_version": "1.0.0"
+    }
+  },
+  "instructions": "Use these components to show places, routes and areas on a Mapbox map.\n\n- Coordinates are WGS84 degrees with separate `lng` and `lat` numbers, never a [lat, lng] pair. Longitude comes first in GeoJSON only.\n- Give every place a short stable `id` (such as \"louvre\") and a `name`. Use only coordinates you know or were given; do not guess.\n- Leave out `center` and `zoom` to let the map fit its places, routes and areas. Set them only to show a specific view.\n- For directions, give a `RouteMap` the stops as waypoints; the renderer fetches the road geometry, distance and duration. Do not invent route geometry.\n- For \"what can I reach in N minutes\", add an isochrone with the start point and up to 4 travel times.\n- To let the user pick a place, bind `selected` of a MapView and a PlaceList to the same data model path, such as {\"@path\": \"/selection/placeId\"}, and give onSelect an event whose context reads that path.\n- Bind `center` and `zoom` to the data model when you want to move the map later with updateDataModel, or read where the user moved it.\n- Styles: standard, standard-satellite, streets, outdoors, light, dark, satellite, satellite-streets, navigation-day, navigation-night. The default \"standard\" suits most maps; use \"standard-satellite\" for imagery and \"outdoors\" for terrain.\n- Prefer StaticMap for a small preview that does not need interaction.\n- At most 200 places per map, 4 routes and 8 GeoJSON layers. Text is plain; markup is shown as written.\n\nExample, a list and a map that select together:\n[\n  {\"id\": \"root\", \"component\": \"Row\", \"children\": [\"list\", \"map\"]},\n  {\"id\": \"list\", \"component\": \"PlaceList\", \"places\": {\"@path\": \"/places\"}, \"selected\": {\"@path\": \"/selection/placeId\"}},\n  {\"id\": \"map\", \"component\": \"MapView\", \"places\": {\"@path\": \"/places\"}, \"selected\": {\"@path\": \"/selection/placeId\"}, \"numbered\": true,\n   \"onSelect\": {\"event\": {\"name\": \"place_selected\", \"context\": {\"placeId\": {\"@path\": \"/selection/placeId\"}}}}}\n]",
+  "components": {
+    "MapView": {
+      "type": "object",
+      "description": "An interactive Mapbox map with place markers, routes, isochrones and GeoJSON layers.",
+      "allOf": [
+        {
+          "$ref": "common_types.json#/$defs/ComponentCommon"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "const": "MapView"
+            },
+            "places": {
+              "$ref": "#/$defs/DynamicPlaceList",
+              "description": "Places drawn as markers."
+            },
+            "center": {
+              "$ref": "#/$defs/DynamicLngLat",
+              "description": "Map centre. Leave out to fit the map to its content. When bound to the data model, the renderer writes the centre back after the user moves the map."
+            },
+            "zoom": {
+              "$ref": "common_types.json#/$defs/DynamicNumber",
+              "description": "Zoom level from 0 (world) to 22 (building). Bound values are written back like center."
+            },
+            "bearing": {
+              "$ref": "common_types.json#/$defs/DynamicNumber",
+              "description": "Rotation in degrees clockwise from north."
+            },
+            "pitch": {
+              "$ref": "common_types.json#/$defs/DynamicNumber",
+              "description": "Tilt in degrees, 0 to 85."
+            },
+            "style": {
+              "$ref": "#/$defs/MapStyle",
+              "default": "standard"
+            },
+            "lightPreset": {
+              "enum": [
+                "day",
+                "dawn",
+                "dusk",
+                "night"
+              ],
+              "description": "Time-of-day lighting for the standard styles. Leave out to follow the renderer's theme."
+            },
+            "projection": {
+              "enum": [
+                "globe",
+                "mercator"
+              ],
+              "default": "globe"
+            },
+            "height": {
+              "type": "number",
+              "minimum": 120,
+              "maximum": 1200,
+              "default": 360,
+              "description": "Height in CSS pixels; the map fills the available width."
+            },
+            "interactive": {
+              "type": "boolean",
+              "default": true,
+              "description": "False shows a fixed map the user cannot move."
+            },
+            "controls": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "navigation",
+                  "fullscreen",
+                  "scale"
+                ]
+              },
+              "uniqueItems": true,
+              "default": [
+                "navigation"
+              ]
+            },
+            "numbered": {
+              "type": "boolean",
+              "default": false,
+              "description": "Label markers 1, 2, 3 in list order, to match a numbered PlaceList."
+            },
+            "selected": {
+              "$ref": "common_types.json#/$defs/DynamicString",
+              "description": "Id of the selected place. Bind it to a data model path, and share the path with a PlaceList, so selecting in one selects in the other."
+            },
+            "isochrones": {
+              "$ref": "#/$defs/DynamicIsochroneList",
+              "description": "Reachable areas to draw."
+            },
+            "layers": {
+              "$ref": "#/$defs/DynamicGeoJsonLayerList",
+              "description": "Inline GeoJSON layers to draw."
+            },
+            "label": {
+              "$ref": "common_types.json#/$defs/DynamicString",
+              "description": "Accessible name of the map, such as 'Map of museums in Paris'."
+            },
+            "onSelect": {
+              "$ref": "common_types.json#/$defs/Action",
+              "description": "Runs after the user selects a place, once `selected` holds its id. Put {'@path': <the selected path>} in the event context to report which."
+            },
+            "onViewportChange": {
+              "$ref": "common_types.json#/$defs/Action",
+              "description": "Runs after the user finishes moving the map, once bound center and zoom hold the new viewport."
+            },
+            "routes": {
+              "$ref": "#/$defs/DynamicRouteList",
+              "description": "Routes to draw."
+            }
+          },
+          "required": [
+            "component"
+          ]
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "RouteMap": {
+      "type": "object",
+      "description": "A map built around one route, with its distance and travel time shown on the map.",
+      "allOf": [
+        {
+          "$ref": "common_types.json#/$defs/ComponentCommon"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "const": "RouteMap"
+            },
+            "places": {
+              "$ref": "#/$defs/DynamicPlaceList",
+              "description": "Places drawn as markers."
+            },
+            "center": {
+              "$ref": "#/$defs/DynamicLngLat",
+              "description": "Map centre. Leave out to fit the map to its content. When bound to the data model, the renderer writes the centre back after the user moves the map."
+            },
+            "zoom": {
+              "$ref": "common_types.json#/$defs/DynamicNumber",
+              "description": "Zoom level from 0 (world) to 22 (building). Bound values are written back like center."
+            },
+            "bearing": {
+              "$ref": "common_types.json#/$defs/DynamicNumber",
+              "description": "Rotation in degrees clockwise from north."
+            },
+            "pitch": {
+              "$ref": "common_types.json#/$defs/DynamicNumber",
+              "description": "Tilt in degrees, 0 to 85."
+            },
+            "style": {
+              "$ref": "#/$defs/MapStyle",
+              "default": "standard"
+            },
+            "lightPreset": {
+              "enum": [
+                "day",
+                "dawn",
+                "dusk",
+                "night"
+              ],
+              "description": "Time-of-day lighting for the standard styles. Leave out to follow the renderer's theme."
+            },
+            "projection": {
+              "enum": [
+                "globe",
+                "mercator"
+              ],
+              "default": "globe"
+            },
+            "height": {
+              "type": "number",
+              "minimum": 120,
+              "maximum": 1200,
+              "default": 360,
+              "description": "Height in CSS pixels; the map fills the available width."
+            },
+            "interactive": {
+              "type": "boolean",
+              "default": true,
+              "description": "False shows a fixed map the user cannot move."
+            },
+            "controls": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "navigation",
+                  "fullscreen",
+                  "scale"
+                ]
+              },
+              "uniqueItems": true,
+              "default": [
+                "navigation"
+              ]
+            },
+            "numbered": {
+              "type": "boolean",
+              "default": false,
+              "description": "Label markers 1, 2, 3 in list order, to match a numbered PlaceList."
+            },
+            "selected": {
+              "$ref": "common_types.json#/$defs/DynamicString",
+              "description": "Id of the selected place. Bind it to a data model path, and share the path with a PlaceList, so selecting in one selects in the other."
+            },
+            "isochrones": {
+              "$ref": "#/$defs/DynamicIsochroneList",
+              "description": "Reachable areas to draw."
+            },
+            "layers": {
+              "$ref": "#/$defs/DynamicGeoJsonLayerList",
+              "description": "Inline GeoJSON layers to draw."
+            },
+            "label": {
+              "$ref": "common_types.json#/$defs/DynamicString",
+              "description": "Accessible name of the map, such as 'Map of museums in Paris'."
+            },
+            "onSelect": {
+              "$ref": "common_types.json#/$defs/Action",
+              "description": "Runs after the user selects a place, once `selected` holds its id. Put {'@path': <the selected path>} in the event context to report which."
+            },
+            "onViewportChange": {
+              "$ref": "common_types.json#/$defs/Action",
+              "description": "Runs after the user finishes moving the map, once bound center and zoom hold the new viewport."
+            },
+            "route": {
+              "$ref": "#/$defs/DynamicRoute"
+            },
+            "summary": {
+              "$ref": "common_types.json#/$defs/DataBinding",
+              "description": "Data model path the renderer writes {distanceMeters, durationSeconds, profile} to once the route is known."
+            }
+          },
+          "required": [
+            "component",
+            "route"
+          ]
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "LocationCard": {
+      "type": "object",
+      "description": "A card for one place: name, category, address, description and a small map.",
+      "allOf": [
+        {
+          "$ref": "common_types.json#/$defs/ComponentCommon"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "const": "LocationCard"
+            },
+            "place": {
+              "$ref": "#/$defs/DynamicPlace"
+            },
+            "showMap": {
+              "type": "boolean",
+              "default": true,
+              "description": "Show a small static map of the place."
+            },
+            "style": {
+              "$ref": "#/$defs/MapStyle",
+              "default": "streets"
+            },
+            "selected": {
+              "$ref": "common_types.json#/$defs/DynamicString",
+              "description": "Selection path shared with a map or list; the card is highlighted when it holds this place's id."
+            },
+            "actionLabel": {
+              "$ref": "common_types.json#/$defs/DynamicString",
+              "description": "Label of the card's button."
+            },
+            "action": {
+              "$ref": "common_types.json#/$defs/Action",
+              "description": "Runs when the card's button is pressed."
+            }
+          },
+          "required": [
+            "component",
+            "place"
+          ]
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "PlaceList": {
+      "type": "object",
+      "description": "A selectable list of places, to pair with a MapView through a shared selection path.",
+      "allOf": [
+        {
+          "$ref": "common_types.json#/$defs/ComponentCommon"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "const": "PlaceList"
+            },
+            "places": {
+              "$ref": "#/$defs/DynamicPlaceList"
+            },
+            "selected": {
+              "$ref": "common_types.json#/$defs/DynamicString",
+              "description": "Id of the selected place, written when the user picks one."
+            },
+            "numbered": {
+              "type": "boolean",
+              "default": true
+            },
+            "emptyText": {
+              "$ref": "common_types.json#/$defs/DynamicString",
+              "description": "Shown when there are no places."
+            },
+            "onSelect": {
+              "$ref": "common_types.json#/$defs/Action",
+              "description": "Runs after the user picks a place."
+            }
+          },
+          "required": [
+            "component",
+            "places"
+          ]
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "StaticMap": {
+      "type": "object",
+      "description": "A map image from the Mapbox Static Images API, for previews, print and places without WebGL.",
+      "allOf": [
+        {
+          "$ref": "common_types.json#/$defs/ComponentCommon"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "const": "StaticMap"
+            },
+            "alt": {
+              "$ref": "common_types.json#/$defs/DynamicString",
+              "description": "Text alternative describing what the map shows."
+            },
+            "places": {
+              "$ref": "#/$defs/DynamicPlaceList",
+              "description": "Places drawn as pins, at most 50."
+            },
+            "center": {
+              "$ref": "#/$defs/DynamicLngLat",
+              "description": "Map centre. Leave out to fit the pins."
+            },
+            "zoom": {
+              "$ref": "common_types.json#/$defs/DynamicNumber"
+            },
+            "bearing": {
+              "$ref": "common_types.json#/$defs/DynamicNumber"
+            },
+            "pitch": {
+              "$ref": "common_types.json#/$defs/DynamicNumber"
+            },
+            "style": {
+              "$ref": "#/$defs/MapStyle",
+              "default": "streets"
+            },
+            "width": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1280,
+              "default": 600
+            },
+            "height": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1280,
+              "default": 400
+            }
+          },
+          "required": [
+            "component",
+            "alt"
+          ]
+        }
+      ],
+      "unevaluatedProperties": false
+    }
+  },
+  "functions": {
+    "formatDistance": {
+      "type": "object",
+      "description": "Formats a distance in metres for reading, such as '850 m' or '12.4 km', in the user's locale.",
+      "returnType": "string",
+      "properties": {
+        "@call": {
+          "const": "formatDistance"
+        },
+        "args": {
+          "type": "object",
+          "properties": {
+            "meters": {
+              "$ref": "common_types.json#/$defs/DynamicNumber"
+            },
+            "units": {
+              "enum": [
+                "metric",
+                "imperial"
+              ],
+              "description": "Defaults to the user's locale."
+            }
+          },
+          "required": [
+            "meters"
+          ],
+          "unevaluatedProperties": false
+        }
+      },
+      "required": [
+        "@call",
+        "args"
+      ]
+    },
+    "formatDuration": {
+      "type": "object",
+      "description": "Formats a duration in seconds for reading, such as '25 min' or '1 h 5 min'.",
+      "returnType": "string",
+      "properties": {
+        "@call": {
+          "const": "formatDuration"
+        },
+        "args": {
+          "type": "object",
+          "properties": {
+            "seconds": {
+              "$ref": "common_types.json#/$defs/DynamicNumber"
+            }
+          },
+          "required": [
+            "seconds"
+          ],
+          "unevaluatedProperties": false
+        }
+      },
+      "required": [
+        "@call",
+        "args"
+      ]
+    }
+  },
+  "$defs": {
+    "LngLat": {
+      "type": "object",
+      "description": "A position in WGS84 degrees.",
+      "properties": {
+        "lng": {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180,
+          "description": "Longitude in degrees."
+        },
+        "lat": {
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90,
+          "description": "Latitude in degrees."
+        }
+      },
+      "required": [
+        "lng",
+        "lat"
+      ],
+      "additionalProperties": false
+    },
+    "Place": {
+      "type": "object",
+      "description": "A named place shown as a marker, a list item or a card.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "description": "Stable id, unique within the list. Selection reports this id."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "lng": {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180,
+          "description": "Longitude in degrees."
+        },
+        "lat": {
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90,
+          "description": "Latitude in degrees."
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 280,
+          "description": "One or two plain sentences."
+        },
+        "address": {
+          "type": "string",
+          "maxLength": 280
+        },
+        "category": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Short category label, such as \"Museum\"."
+        },
+        "color": {
+          "type": "string",
+          "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+          "description": "Marker colour as #rgb or #rrggbb. Leave out to use the renderer's theme."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "lng",
+        "lat"
+      ],
+      "additionalProperties": false
+    },
+    "Waypoint": {
+      "type": "object",
+      "properties": {
+        "lng": {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180
+        },
+        "lat": {
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 120
+        }
+      },
+      "required": [
+        "lng",
+        "lat"
+      ],
+      "additionalProperties": false
+    },
+    "Route": {
+      "type": "object",
+      "description": "A route through two or more waypoints. The renderer requests it from the Mapbox Directions API, so the agent only supplies the stops.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "profile": {
+          "enum": [
+            "driving",
+            "driving-traffic",
+            "walking",
+            "cycling"
+          ],
+          "default": "driving",
+          "description": "How the route is travelled."
+        },
+        "waypoints": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 25,
+          "items": {
+            "$ref": "#/$defs/Waypoint"
+          }
+        },
+        "color": {
+          "type": "string",
+          "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+          "description": "Line colour as #rgb or #rrggbb. Leave out to use the renderer's theme."
+        }
+      },
+      "required": [
+        "waypoints"
+      ],
+      "additionalProperties": false
+    },
+    "Isochrone": {
+      "type": "object",
+      "description": "Areas reachable from a point within the given minutes, requested from the Mapbox Isochrone API by the renderer.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "center": {
+          "$ref": "#/$defs/LngLat"
+        },
+        "profile": {
+          "enum": [
+            "driving",
+            "walking",
+            "cycling"
+          ],
+          "default": "driving"
+        },
+        "minutes": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 60
+          },
+          "description": "Travel times in minutes, such as [10, 20, 30]."
+        },
+        "color": {
+          "type": "string",
+          "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+          "description": "Fill colour as #rgb or #rrggbb. Leave out to use the renderer's theme."
+        }
+      },
+      "required": [
+        "center",
+        "minutes"
+      ],
+      "additionalProperties": false
+    },
+    "GeoJsonLayer": {
+      "type": "object",
+      "description": "Inline GeoJSON drawn as one layer. Remote data URLs are not accepted.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "type": {
+          "enum": [
+            "circle",
+            "line",
+            "fill",
+            "heatmap"
+          ],
+          "description": "How the features are drawn."
+        },
+        "data": {
+          "type": "object",
+          "description": "A GeoJSON FeatureCollection, Feature or Geometry (RFC 7946).",
+          "properties": {
+            "type": {
+              "enum": [
+                "FeatureCollection",
+                "Feature",
+                "Point",
+                "MultiPoint",
+                "LineString",
+                "MultiLineString",
+                "Polygon",
+                "MultiPolygon",
+                "GeometryCollection"
+              ]
+            }
+          },
+          "required": [
+            "type"
+          ]
+        },
+        "color": {
+          "type": "string",
+          "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+          "description": "Layer colour as #rgb or #rrggbb. Leave out to use the renderer's theme."
+        },
+        "opacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "labelProperty": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "Feature property shown when a feature is clicked."
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "MapStyle": {
+      "description": "A Mapbox style: one of standard, standard-satellite, streets, outdoors, light, dark, satellite, satellite-streets, navigation-day, navigation-night, or a mapbox://styles/<owner>/<id> URL the renderer allows.",
+      "anyOf": [
+        {
+          "enum": [
+            "standard",
+            "standard-satellite",
+            "streets",
+            "outdoors",
+            "light",
+            "dark",
+            "satellite",
+            "satellite-streets",
+            "navigation-day",
+            "navigation-night"
+          ]
+        },
+        {
+          "type": "string",
+          "pattern": "^mapbox://styles/[A-Za-z0-9_-]{1,64}/[A-Za-z0-9]{1,64}$"
+        }
+      ]
+    },
+    "DynamicLngLat": {
+      "description": "A position, or a binding to one in the data model.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/LngLat"
+        },
+        {
+          "$ref": "common_types.json#/$defs/DataBinding"
+        }
+      ]
+    },
+    "DynamicPlace": {
+      "description": "A place, or a binding to one in the data model.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Place"
+        },
+        {
+          "$ref": "common_types.json#/$defs/DataBinding"
+        }
+      ]
+    },
+    "DynamicPlaceList": {
+      "description": "Places, or a binding to a list of them in the data model.",
+      "oneOf": [
+        {
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+            "$ref": "#/$defs/Place"
+          }
+        },
+        {
+          "$ref": "common_types.json#/$defs/DataBinding"
+        }
+      ]
+    },
+    "DynamicRoute": {
+      "description": "A route, or a binding to one in the data model.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Route"
+        },
+        {
+          "$ref": "common_types.json#/$defs/DataBinding"
+        }
+      ]
+    },
+    "DynamicRouteList": {
+      "description": "Routes, or a binding to a list of them.",
+      "oneOf": [
+        {
+          "type": "array",
+          "maxItems": 4,
+          "items": {
+            "$ref": "#/$defs/Route"
+          }
+        },
+        {
+          "$ref": "common_types.json#/$defs/DataBinding"
+        }
+      ]
+    },
+    "DynamicIsochroneList": {
+      "description": "Isochrones, or a binding to a list of them.",
+      "oneOf": [
+        {
+          "type": "array",
+          "maxItems": 4,
+          "items": {
+            "$ref": "#/$defs/Isochrone"
+          }
+        },
+        {
+          "$ref": "common_types.json#/$defs/DataBinding"
+        }
+      ]
+    },
+    "DynamicGeoJsonLayerList": {
+      "description": "GeoJSON layers, or a binding to a list of them.",
+      "oneOf": [
+        {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "$ref": "#/$defs/GeoJsonLayer"
+          }
+        },
+        {
+          "$ref": "common_types.json#/$defs/DataBinding"
+        }
+      ]
+    },
+    "anyComponent": {
+      "oneOf": [
+        {
+          "$ref": "#/components/MapView"
+        },
+        {
+          "$ref": "#/components/RouteMap"
+        },
+        {
+          "$ref": "#/components/LocationCard"
+        },
+        {
+          "$ref": "#/components/PlaceList"
+        },
+        {
+          "$ref": "#/components/StaticMap"
+        }
+      ],
+      "discriminator": {
+        "propertyName": "component"
+      }
+    },
+    "anyFunction": {
+      "oneOf": [
+        {
+          "$ref": "#/functions/formatDistance"
+        },
+        {
+          "$ref": "#/functions/formatDuration"
+        }
+      ]
+    }
+  }
+}

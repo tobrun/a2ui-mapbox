@@ -343,7 +343,8 @@ test.describe("failure handling", () => {
               {
                 id: "root",
                 component: "MapView",
-                "@catalogId": "https://a2ui.mapbox.com/catalogs/maps/v1/catalog.json",
+                "@catalogId":
+                  "https://raw.githubusercontent.com/tobrun/a2ui-mapbox/main/catalogs/maps/v1/catalog.json",
                 style: "mapbox://styles/someone/abc123",
                 places: [{ id: "a", name: "Amsterdam Centraal", lng: 4.9003, lat: 52.3791 }],
               },
@@ -372,7 +373,8 @@ test.describe("failure handling", () => {
               {
                 id: "route",
                 component: "RouteMap",
-                "@catalogId": "https://a2ui.mapbox.com/catalogs/maps/v1/catalog.json",
+                "@catalogId":
+                  "https://raw.githubusercontent.com/tobrun/a2ui-mapbox/main/catalogs/maps/v1/catalog.json",
                 // Paris to New York cannot be walked.
                 route: {
                   profile: "walking",

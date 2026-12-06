@@ -28,7 +28,7 @@ Props that take data accept a literal or a `{"@path": ...}` binding, so a map, a
 
 ## Catalog id and composition
 
-The catalog id is `https://a2ui.mapbox.com/catalogs/maps/v1/catalog.json`, exported as `MAPBOX_CATALOG_ID`.
+The catalog id is `https://raw.githubusercontent.com/tobrun/a2ui-mapbox/main/catalogs/maps/v1/catalog.json`, exported as `MAPBOX_CATALOG_ID`.
 Surfaces keep their own default catalog, such as the A2UI basic catalog, and name this one per component with `@catalogId`:
 
 ```json
@@ -40,14 +40,14 @@ Surfaces keep their own default catalog, such as the A2UI basic catalog, and nam
       { "id": "root", "component": "Row", "children": ["list", "map"] },
       {
         "id": "list",
-        "@catalogId": "https://a2ui.mapbox.com/catalogs/maps/v1/catalog.json",
+        "@catalogId": "https://raw.githubusercontent.com/tobrun/a2ui-mapbox/main/catalogs/maps/v1/catalog.json",
         "component": "PlaceList",
         "places": { "@path": "/places" },
         "selected": { "@path": "/selection/placeId" }
       },
       {
         "id": "map",
-        "@catalogId": "https://a2ui.mapbox.com/catalogs/maps/v1/catalog.json",
+        "@catalogId": "https://raw.githubusercontent.com/tobrun/a2ui-mapbox/main/catalogs/maps/v1/catalog.json",
         "component": "MapView",
         "places": { "@path": "/places" },
         "selected": { "@path": "/selection/placeId" },
@@ -60,7 +60,10 @@ Surfaces keep their own default catalog, such as the A2UI basic catalog, and nam
 }
 ```
 
-The full catalog is `mapboxCatalogDocument()`, also published as `@mapbox/a2ui-catalog/catalog.json`.
+The id is also where the catalog is served from: [`catalogs/maps/v1/catalog.json`](catalogs/maps/v1/catalog.json) on `main`.
+`pnpm build` rewrites that file from the source, and a unit test fails when the committed copy is out of date.
+Within v1 the catalog only gains optional properties, components and functions; a breaking change gets a new path and id.
+In code, the catalog is `mapboxCatalogDocument()`, also exported as `@mapbox/a2ui-catalog/catalog.json`.
 `CATALOG_INSTRUCTIONS` is prompt text for the agent that describes the components, their limits and one worked example.
 
 ## Agent side
@@ -147,5 +150,4 @@ The playground takes query parameters for testing: `example=<name>`, `token=none
 
 ## Open items
 
-- The catalog id must become a URL that serves `catalog.json` before the catalog is used outside this repository.
 - The packages are not published to npm yet.

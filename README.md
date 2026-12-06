@@ -4,6 +4,21 @@ An [A2UI](https://a2ui.org) 1.0 catalog of Mapbox components, and a React render
 An agent describes a map, a route, a reachable area or a list of places as A2UI messages, and any surface that registers this catalog draws them with Mapbox GL JS.
 The agent never writes markup or code: it sends data, which the renderer checks before it draws anything.
 
+## Screenshots
+
+Rendered by the browser tests from the example payloads, against Mapbox.
+
+| | |
+|---|---|
+| ![A PlaceList and a MapView sharing one selection, with the selected museum's popup open](docs/screenshots/place-picker.png) | ![The same place picker on a dark page, with the Standard style's night light preset](docs/screenshots/place-picker-dark.png) |
+| `PlaceList` and `MapView` share one selection path. | On a dark page, maps switch to the night light preset. |
+| ![A walking RouteMap from the Eiffel Tower to the Louvre with its distance and time](docs/screenshots/walking-route.png) | ![Areas reachable on foot from Amsterdam Centraal within 10, 20 and 30 minutes](docs/screenshots/reachable-area.png) |
+| `RouteMap` fetches a walking route and writes its summary to the data model. | Isochrones of 10, 20 and 30 minutes on foot. |
+| ![GeoJSON fill, line and circle layers in Central Park](docs/screenshots/geojson-layers.png) | ![Two LocationCards with static map thumbnails next to a MapView](docs/screenshots/location-cards.png) |
+| Inline GeoJSON layers, each feature clickable for its label. | `LocationCard`s with Static Images thumbnails and an action. |
+| ![A MapView whose center and zoom are bound to the data model, over London](docs/screenshots/viewport-binding.png) | ![A StaticMap of four numbered museums in Paris](docs/screenshots/static-preview.png) |
+| Center and zoom bound to the data model, both ways. | `StaticMap`: a Static Images API picture, no WebGL. |
+
 ## Packages
 
 | Package | Contents |
@@ -146,6 +161,7 @@ pnpm e2e               # browser tests, against Mapbox
 The playground reads the packages from source.
 Apps that link these packages, such as [genui](../genui), read `dist`, so run `pnpm build` after a change.
 
+`pnpm screenshots` regenerates the images in `docs/screenshots` once every map, route and image has loaded.
 The playground takes query parameters for testing: `example=<name>`, `token=none`, `scheme=dark` and `cooperative=off`.
 
 ## Open items

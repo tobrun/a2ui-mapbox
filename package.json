@@ -13,7 +13,8 @@
     "e2e": "pnpm --filter @mapbox/a2ui-e2e exec playwright test",
     "typecheck": "pnpm -r typecheck",
     "lint": "eslint . && prettier --check .",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "screenshots": "UPDATE_SCREENSHOTS=1 pnpm e2e screens.spec.ts"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",

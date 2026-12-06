@@ -1,0 +1,27 @@
+{
+  "name": "@mapbox/a2ui-playground",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc -p . --noEmit"
+  },
+  "dependencies": {
+    "@a2ui/react": "0.17.0",
+    "@a2ui/web_core": "0.17.0",
+    "@mapbox/a2ui-catalog": "workspace:*",
+    "@mapbox/a2ui-react": "workspace:*",
+    "mapbox-gl": "^3.36.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "vite": "^8.4.1"
+  }
+}

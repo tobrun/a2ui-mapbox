@@ -1,0 +1,12 @@
+{
+  "name": "@mapbox/a2ui-e2e",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p . --noEmit"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.58.0",
+    "@types/node": "^24.19.4"
+  }
+}

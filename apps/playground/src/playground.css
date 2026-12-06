@@ -1,0 +1,116 @@
+:root {
+  font-family:
+    Inter,
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
+  color: light-dark(#1f2328, #eceef1);
+  background: light-dark(#fafafa, #15171b);
+}
+body {
+  margin: 0;
+}
+.pg {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr) 320px;
+  min-height: 100vh;
+}
+.pg-nav,
+.pg-agent {
+  padding: 20px 16px;
+  border-color: light-dark(#e3e5e8, #2b2f36);
+  border-style: solid;
+  border-width: 0;
+}
+.pg-nav {
+  border-right-width: 1px;
+}
+.pg-nav h1 {
+  margin: 0 0 16px;
+  font-size: 16px;
+}
+.pg-nav ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+.pg-nav a {
+  display: block;
+  padding: 6px 8px;
+  border-radius: 6px;
+  color: inherit;
+  text-decoration: none;
+  font-size: 14px;
+}
+.pg-nav a[aria-current="page"] {
+  background: light-dark(#e8ecff, #262f52);
+  font-weight: 600;
+}
+.pg-nav .pg-scheme {
+  margin-top: 16px;
+  font-size: 13px;
+  color: #4264fb;
+}
+.pg-main {
+  padding: 24px 28px;
+  min-width: 0;
+}
+.pg-main header h2 {
+  margin: 0;
+  font-size: 20px;
+}
+.pg-main header p {
+  margin: 4px 0 20px;
+  color: light-dark(#5c6370, #a3a9b3);
+}
+.pg-agent {
+  border-left-width: 1px;
+  font-size: 13px;
+  overflow: auto;
+  max-height: 100vh;
+  position: sticky;
+  top: 0;
+}
+.pg-agent h3 {
+  margin: 0 0 8px;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: light-dark(#5c6370, #a3a9b3);
+}
+.pg-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 20px;
+}
+.pg-steps button {
+  padding: 6px 10px;
+  border: 1px solid light-dark(#c9cdd3, #3a3f47);
+  border-radius: 6px;
+  background: light-dark(#fff, #1d2026);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.pg-log {
+  margin: 0 0 20px;
+  padding-left: 18px;
+  display: grid;
+  gap: 6px;
+}
+.pg-log code,
+.pg-agent pre {
+  font-size: 11.5px;
+  word-break: break-all;
+  white-space: pre-wrap;
+}
+.pg-agent pre {
+  margin: 0;
+  padding: 8px;
+  border-radius: 6px;
+  background: light-dark(#f0f1f3, #1d2026);
+}

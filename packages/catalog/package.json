@@ -1,0 +1,27 @@
+{
+  "name": "@mapbox/a2ui-catalog",
+  "version": "1.0.0",
+  "description": "The Mapbox A2UI 1.0 catalog: map, route, place and static map components for agent-generated UI.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./catalog.json": "./dist/catalog.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json && node scripts/write-catalog.mjs",
+    "typecheck": "tsc -p . --noEmit"
+  },
+  "devDependencies": {
+    "@a2ui/agent": "0.3.0",
+    "@a2ui/web_core": "0.17.0",
+    "ajv": "^8.20.0"
+  }
+}

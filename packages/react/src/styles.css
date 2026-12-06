@@ -1,0 +1,385 @@
+/*
+ * Mapbox A2UI catalog styles. Import next to mapbox-gl's own stylesheet:
+ *   import "mapbox-gl/dist/mapbox-gl.css";
+ *   import "@mapbox/a2ui-react/styles.css";
+ * Theme the components by setting these custom properties on any ancestor. Defaults follow the page's
+ * color-scheme through light-dark().
+ */
+:root {
+  --mbx-a2ui-accent: #4264fb;
+  --mbx-a2ui-on-accent: #ffffff;
+  --mbx-a2ui-series-2: #e55e5e;
+  --mbx-a2ui-series-3: #3bb2d0;
+  --mbx-a2ui-series-4: #fbb03b;
+  --mbx-a2ui-surface: light-dark(#ffffff, #1d2026);
+  --mbx-a2ui-surface-2: light-dark(#f3f4f6, #262a31);
+  --mbx-a2ui-text: light-dark(#1f2328, #eceef1);
+  --mbx-a2ui-muted: light-dark(#5c6370, #a3a9b3);
+  --mbx-a2ui-border: light-dark(rgb(31 35 40 / 0.14), rgb(236 238 241 / 0.16));
+  --mbx-a2ui-radius: 10px;
+  --mbx-a2ui-font: inherit;
+}
+
+.mbx-a2ui {
+  font-family: var(--mbx-a2ui-font);
+  color: var(--mbx-a2ui-text);
+  box-sizing: border-box;
+}
+/* Only the catalog's own elements: Mapbox GL's controls inside a map keep the sizing they are built for. */
+[class^="mbx-a2ui"],
+[class*=" mbx-a2ui"] {
+  box-sizing: border-box;
+}
+.mbx-a2ui p {
+  margin: 0;
+}
+.mbx-a2ui-muted {
+  color: var(--mbx-a2ui-muted);
+}
+
+/* Map */
+.mbx-a2ui-map {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  /* Fills a row that a taller sibling stretches, and is the given height anywhere else. */
+  height: 100%;
+  min-height: var(--mbx-a2ui-map-height, 360px);
+  border: 1px solid var(--mbx-a2ui-border);
+  border-radius: var(--mbx-a2ui-radius);
+  overflow: hidden;
+  background: var(--mbx-a2ui-surface-2);
+  isolation: isolate;
+}
+.mbx-a2ui-map__canvas {
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: var(--mbx-a2ui-map-height, 360px);
+}
+.mbx-a2ui-map__canvas:focus-visible {
+  outline: 2px solid var(--mbx-a2ui-accent);
+  outline-offset: -2px;
+}
+.mbx-a2ui-map__info {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  max-width: calc(100% - 64px);
+  pointer-events: none;
+}
+.mbx-a2ui-map__summary,
+.mbx-a2ui-map__note {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--mbx-a2ui-surface) 94%, transparent);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.18);
+  font-size: 13px;
+  line-height: 1.35;
+  pointer-events: auto;
+}
+.mbx-a2ui-map__note--error {
+  color: light-dark(#b42318, #ff8a80);
+}
+.mbx-a2ui-map__swatch {
+  width: 14px;
+  height: 4px;
+  border-radius: 2px;
+  flex: none;
+}
+.mbx-a2ui-map__fallback {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  min-height: min(var(--mbx-a2ui-map-height, 360px), 240px);
+  max-height: var(--mbx-a2ui-map-height, 360px);
+  padding: 16px 18px;
+  overflow: auto;
+  font-size: 14px;
+}
+.mbx-a2ui-map__fallback-message {
+  font-weight: 600;
+}
+.mbx-a2ui-map__fallback-list {
+  margin: 0;
+  padding-left: 1.4em;
+  display: grid;
+  gap: 4px;
+}
+
+/* Markers. Mapbox GL positions the element with a transform, so states change size, never transform. */
+.mbx-a2ui-marker {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+  background: var(--mbx-a2ui-marker-color, var(--mbx-a2ui-accent));
+  color: var(--mbx-a2ui-on-accent);
+  font:
+    700 11px/1 var(--mbx-a2ui-font, system-ui),
+    system-ui,
+    sans-serif;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.35);
+  cursor: pointer;
+  transition:
+    width 120ms ease,
+    height 120ms ease,
+    box-shadow 120ms ease;
+}
+.mbx-a2ui-marker--numbered {
+  width: 24px;
+  height: 24px;
+}
+.mbx-a2ui-marker:hover {
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.45);
+}
+.mbx-a2ui-marker--selected {
+  width: 30px;
+  height: 30px;
+  font-size: 13px;
+  box-shadow:
+    0 0 0 3px var(--mbx-a2ui-marker-color, var(--mbx-a2ui-accent)),
+    0 2px 10px rgb(0 0 0 / 0.45);
+}
+.mbx-a2ui-marker:focus-visible {
+  outline: 3px solid var(--mbx-a2ui-text);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mbx-a2ui-marker {
+    transition: none;
+  }
+}
+.mbx-a2ui-waypoint {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 2px solid #1f2328;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #1f2328;
+  font:
+    700 10px/1 system-ui,
+    sans-serif;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.3);
+}
+
+/* Popups */
+.mbx-a2ui-popup {
+  display: grid;
+  gap: 3px;
+  color: #1f2328;
+}
+.mapboxgl-popup-content:has(.mbx-a2ui-popup),
+.mapboxgl-popup-content:has(.mbx-a2ui-popup__title) {
+  padding: 10px 28px 10px 12px;
+  border-radius: 8px;
+  font-family: var(--mbx-a2ui-font, system-ui), system-ui, sans-serif;
+}
+.mbx-a2ui-popup__title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.mbx-a2ui-popup__meta {
+  margin: 0;
+  font-size: 12px;
+  color: #5c6370;
+}
+.mbx-a2ui-popup__body {
+  margin: 2px 0 0;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+/* PlaceList */
+.mbx-a2ui-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  min-width: 0;
+}
+.mbx-a2ui-list__item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: calc(var(--mbx-a2ui-radius) - 2px);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.mbx-a2ui-list__item:hover {
+  background: var(--mbx-a2ui-surface-2);
+}
+.mbx-a2ui-list__item:focus-visible {
+  outline: 2px solid var(--mbx-a2ui-accent);
+  outline-offset: -2px;
+}
+.mbx-a2ui-list__item--selected {
+  border-color: color-mix(in srgb, var(--mbx-a2ui-accent) 45%, transparent);
+  background: color-mix(in srgb, var(--mbx-a2ui-accent) 10%, transparent);
+}
+.mbx-a2ui-list__badge {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+  border-radius: 50%;
+  background: var(--mbx-a2ui-accent);
+  color: var(--mbx-a2ui-on-accent);
+  font-size: 11px;
+  font-weight: 700;
+}
+.mbx-a2ui-list__text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.mbx-a2ui-list__name {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.mbx-a2ui-list__meta {
+  font-size: 12px;
+  color: var(--mbx-a2ui-muted);
+}
+.mbx-a2ui-list__description {
+  margin-top: 2px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.mbx-a2ui-list__empty {
+  font-size: 14px;
+  color: var(--mbx-a2ui-muted);
+}
+
+/* LocationCard */
+.mbx-a2ui-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--mbx-a2ui-border);
+  border-radius: var(--mbx-a2ui-radius);
+  overflow: hidden;
+  background: var(--mbx-a2ui-surface);
+}
+.mbx-a2ui-card--selected {
+  border-color: var(--mbx-a2ui-accent);
+  box-shadow: 0 0 0 1px var(--mbx-a2ui-accent);
+}
+.mbx-a2ui-card--empty {
+  padding: 14px;
+  font-size: 14px;
+  color: var(--mbx-a2ui-muted);
+}
+.mbx-a2ui-card__map {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+  border-bottom: 1px solid var(--mbx-a2ui-border);
+  background: var(--mbx-a2ui-surface-2);
+}
+.mbx-a2ui-card__body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 12px 14px 14px;
+}
+.mbx-a2ui-card__title {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: left;
+}
+.mbx-a2ui-card__title--button {
+  cursor: pointer;
+}
+.mbx-a2ui-card__title--button:hover {
+  text-decoration: underline;
+}
+.mbx-a2ui-card__title--button:focus-visible {
+  outline: 2px solid var(--mbx-a2ui-accent);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+.mbx-a2ui-card__meta {
+  font-size: 12px;
+  color: var(--mbx-a2ui-muted);
+}
+.mbx-a2ui-card__description {
+  font-size: 13px;
+  line-height: 1.45;
+}
+.mbx-a2ui-button {
+  margin-top: 6px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--mbx-a2ui-accent);
+  color: var(--mbx-a2ui-on-accent);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.mbx-a2ui-button:hover {
+  filter: brightness(1.08);
+}
+.mbx-a2ui-button:focus-visible {
+  outline: 2px solid var(--mbx-a2ui-accent);
+  outline-offset: 2px;
+}
+
+/* StaticMap */
+.mbx-a2ui-static {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--mbx-a2ui-border);
+  border-radius: var(--mbx-a2ui-radius);
+  background: var(--mbx-a2ui-surface-2);
+}
+.mbx-a2ui-static--unavailable,
+.mbx-a2ui-card__map.mbx-a2ui-static--unavailable {
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  font-size: 13px;
+  color: var(--mbx-a2ui-muted);
+  text-align: center;
+}
